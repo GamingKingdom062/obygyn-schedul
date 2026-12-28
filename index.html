@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>جدول قسم النساء والتوليد</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root { color-scheme: light; }
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background-color: #f3f7f7;
+      color: #122927;
+    }
+    .glass-header {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+    }
+    .custom-scroll::-webkit-scrollbar { height: 8px; width: 8px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #e6efef; border-radius: 999px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #92b8b4; border-radius: 999px; }
+    .modal-backdrop {
+      background: rgba(15, 36, 34, 0.45);
+      backdrop-filter: blur(3px);
+    }
+    .chip-btn {
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .chip-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 2px 6px rgba(15, 118, 110, 0.14);
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+      .print-card { box-shadow: none !important; border: 1px solid #94a3b8 !important; }
+      table { font-size: 11px !important; }
+      th, td { padding: 4px 6px !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="glass-header border-b border-teal-100 sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-teal-700 to-teal-500 text-white flex items-center justify-center shadow-sm shadow-teal-700/20 shrink-0">
+            <i data-lucide="calendar-heart" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 id="header-title" class="text-lg sm:text-xl font-extrabold text-teal-950 leading-tight">جدول قسم النساء والتوليد</h1>
+              <span id="admin-status-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
+                <i data-lucide="lock" class="w-3 h-3"></i>
+                للقراءة فقط
+              </span>
+            </div>
+            <p class="text-xs text-slate-500">رئيس القسم: <span class="font-bold text-teal-800">د/ هانم بيومى</span> • مدير المستشفى: <span class="font-bold text-slate-700">د/ نجم ممدوح</span></p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-admin-toggle" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl transition cursor-pointer">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            <span id="btn-admin-label">تفعيل التعديل</span>
+          </button>
+
+          <button id="btn-share-readonly" type="button" class="admin-only hidden inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl transition cursor-pointer" title="تنزيل نسخة للعرض فقط لمشاركتها مع الأطباء">
+            <i data-lucide="share-2" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">نسخة للمشاركة</span>
+          </button>
+
+          <button id="btn-export-csv" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-xl transition cursor-pointer">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">تصدير Excel</span>
+          </button>
+
+          <button id="btn-sync-now" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-sky-800 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-xl transition cursor-pointer" title="تحديث الجدول من السحابة">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">تحديث</span>
+          </button>
+
+          <button id="btn-print" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl transition cursor-pointer">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">طباعة</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Month/Year Switcher + Tabs -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mt-3 pt-2.5 border-t border-slate-100">
+        <nav class="flex items-center gap-1.5 overflow-x-auto pb-1 custom-scroll" aria-label="عرض الجدول">
+          <button data-tab="table" class="tab-btn inline-flex items-center gap-2 px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition cursor-pointer bg-teal-700 text-white shadow-sm">
+            <i data-lucide="table-properties" class="w-4 h-4"></i>
+            <span id="tab-table-label">الجدول</span>
+          </button>
+          <button data-tab="calendar" class="tab-btn inline-flex items-center gap-2 px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer text-slate-600 hover:bg-teal-50 hover:text-teal-800">
+            <i data-lucide="calendar-days" class="w-4 h-4"></i>
+            التقويم
+          </button>
+        </nav>
+
+        <div class="flex items-center gap-1.5 bg-teal-50/80 border border-teal-200/80 rounded-xl p-1">
+          <button id="btn-prev-month" type="button" title="الشهر السابق" class="w-8 h-8 rounded-lg hover:bg-white text-teal-800 flex items-center justify-center transition cursor-pointer">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+          <select id="select-month" aria-label="اختر الشهر" class="py-1 px-2 text-xs sm:text-sm font-bold text-teal-950 bg-white border border-teal-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/30 cursor-pointer"></select>
+          <select id="select-year" aria-label="اختر السنة" class="py-1 px-2 text-xs sm:text-sm font-bold text-teal-950 bg-white border border-teal-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/30 cursor-pointer"></select>
+          <button id="btn-next-month" type="button" title="الشهر التالي" class="w-8 h-8 rounded-lg hover:bg-white text-teal-800 flex items-center justify-center transition cursor-pointer">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 flex-1 space-y-5">
+    <!-- KPI Row -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" aria-label="ملخص الشهر">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
+          <i data-lucide="calendar" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <p class="text-xs font-medium text-slate-500">أيام الشهر</p>
+          <p id="kpi-days" class="text-2xl font-extrabold text-slate-900">0</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center shrink-0">
+          <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <p class="text-xs font-medium text-slate-500">الأيام المسجلة</p>
+          <p id="kpi-filled" class="text-2xl font-extrabold text-slate-900">0</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+          <i data-lucide="moon-star" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <p class="text-xs font-medium text-slate-500">أيام مبيت</p>
+          <p id="kpi-overnight" class="text-2xl font-extrabold text-slate-900">0</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center shrink-0">
+          <i data-lucide="phone-call" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <p class="text-xs font-medium text-slate-500">أيام استدعاء</p>
+          <p id="kpi-oncall" class="text-2xl font-extrabold text-slate-900">0</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Print-only Header -->
+    <div class="hidden print:block text-center mb-4">
+      <h2 id="print-title" class="text-xl font-extrabold text-black">جدول قسم النساء والتوليد</h2>
+    </div>
+
+    <!-- Read-only empty notice -->
+    <div id="readonly-empty-banner" class="hidden bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3 text-xs sm:text-sm text-amber-900 flex flex-wrap items-center justify-between gap-2 no-print">
+      <div class="flex items-center gap-2">
+        <i data-lucide="info" class="w-4 h-4 text-amber-700 shrink-0"></i>
+        <span>هذا الشهر فاضي حالياً. لتفعيل التعديل من جهاز الإدارة اضغط <strong>تفعيل التعديل</strong> بالأعلى وأدخل رمز الإدارة.</span>
+      </div>
+    </div>
+
+    <!-- Admin toolbar -->
+    <div id="admin-toolbar" class="hidden admin-only bg-emerald-50/90 border border-emerald-200 rounded-2xl px-4 py-2.5 text-xs sm:text-sm text-emerald-950 flex flex-wrap items-center justify-between gap-2 no-print">
+      <div class="flex items-center gap-2 font-semibold">
+        <i data-lucide="shield-check" class="w-4 h-4 text-emerald-700 shrink-0"></i>
+        <span>وضع التعديل مفعل — كل تغيير يُحفظ تلقائياً في متصفحك.</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-clear-month" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold text-rose-700 bg-white hover:bg-rose-50 border border-rose-200 transition cursor-pointer">
+          <i data-lucide="eraser" class="w-3.5 h-3.5"></i>
+          تفريغ الشهر
+        </button>
+        <button id="btn-open-sync" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold text-sky-800 bg-white hover:bg-sky-50 border border-sky-200 transition cursor-pointer">
+          <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
+          ربط Google Sheets
+        </button>
+        <button id="btn-reset-nov" type="button" class="hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold text-teal-800 bg-white hover:bg-teal-50 border border-teal-200 transition cursor-pointer">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          استعادة جدول نوفمبر الرسمي
+        </button>
+      </div>
+    </div>
+
+    <!-- TAB 1: Full Schedule Table -->
+    <section id="tab-table" class="space-y-4">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs space-y-3 no-print">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="search-input" type="text" placeholder="ابحث باسم أي طبيب أو تاريخ..." class="w-full pr-9 pl-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500" />
+          </div>
+
+          <select id="filter-day" class="py-2 px-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 text-slate-700">
+            <option value="all">جميع أيام الأسبوع</option>
+            <option value="السبت">السبت</option>
+            <option value="الأحد">الأحد</option>
+            <option value="الإثنين">الإثنين</option>
+            <option value="الثلاثاء">الثلاثاء</option>
+            <option value="الأربعاء">الأربعاء</option>
+            <option value="الخميس">الخميس</option>
+            <option value="الجمعة">الجمعة</option>
+          </select>
+
+          <select id="filter-head" class="py-2 px-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 text-slate-700">
+            <option value="all">كل رؤساء المجموعات</option>
+          </select>
+
+          <select id="filter-duty-type" class="py-2 px-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 text-slate-700">
+            <option value="all">كل أنواع النوبتجيات</option>
+            <option value="مبيت">مبيت / 24 مبيت</option>
+            <option value="استدعاء">استدعاء</option>
+            <option value="split">مشترك (ص) / (م)</option>
+            <option value="empty">أيام فاضية فقط</option>
+          </select>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs text-slate-500">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span> أخصائى (24)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span> طبيب مقيم</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> مبيت</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span> استدعاء</span>
+            <span class="text-slate-400">• اضغط على اسم أي طبيب لتصفية أيامه</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="filtered-count" class="font-bold text-teal-800"></span>
+            <button id="btn-clear-filters" type="button" class="hidden text-rose-600 hover:underline font-semibold cursor-pointer">مسح الفلاتر</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Data Table -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden print-card">
+        <div class="overflow-x-auto custom-scroll">
+          <table class="w-full min-w-[900px] border-collapse text-sm">
+            <thead>
+              <tr class="bg-teal-900 text-white">
+                <th class="py-3 px-3 text-right font-bold w-24 border-l border-teal-800">اليوم</th>
+                <th class="py-3 px-3 text-center font-bold w-20 border-l border-teal-800">التاريخ</th>
+                <th class="py-3 px-3 text-right font-bold border-l border-teal-800">طبيب مقيم</th>
+                <th class="py-3 px-3 text-right font-bold w-44 border-l border-teal-800">أخصائى (24) — 1</th>
+                <th class="py-3 px-3 text-right font-bold w-44 border-l border-teal-800">أخصائى (24) — 2</th>
+                <th class="py-3 px-3 text-right font-bold w-56 border-l border-teal-800">رئيس مجموعة (مبيت / استدعاء)</th>
+                <th id="th-edit" class="admin-only hidden py-3 px-2 text-center font-bold w-14 no-print">تعديل</th>
+              </tr>
+            </thead>
+            <tbody id="schedule-tbody" class="divide-y divide-slate-200/80"></tbody>
+          </table>
+        </div>
+        <div id="table-empty" class="hidden py-12 px-4 text-center text-slate-500">
+          <p class="text-sm font-bold text-slate-700">لا توجد أيام مطابقة للبحث أو الفلاتر المحددة</p>
+        </div>
+      </div>
+
+      <!-- Signatures Footer -->
+      <div class="grid grid-cols-2 gap-4 bg-white rounded-2xl border border-slate-200/80 p-5 text-center print-card">
+        <div>
+          <p class="text-xs font-semibold text-slate-500">رئيس القسم</p>
+          <p class="text-base font-extrabold text-teal-950 mt-1">د/ هانم بيومى</p>
+        </div>
+        <div>
+          <p class="text-xs font-semibold text-slate-500">مدير المستشفى</p>
+          <p class="text-base font-extrabold text-teal-950 mt-1">د/ نجم ممدوح</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Monthly Calendar View -->
+    <section id="tab-calendar" class="hidden space-y-4">
+      <div>
+        <h2 id="calendar-heading" class="text-lg font-extrabold text-slate-900">التقويم الشهري</h2>
+        <p class="text-xs text-slate-500">انقر على أي يوم لعرض التفاصيل الكاملة أو تعديله (عند تفعيل التعديل)</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden p-3 sm:p-4">
+        <div class="grid grid-cols-7 gap-1.5 sm:gap-2 mb-2 text-center">
+          <div class="text-xs font-extrabold text-slate-600 py-1.5 bg-slate-50 rounded-lg">السبت</div>
+          <div class="text-xs font-extrabold text-slate-600 py-1.5 bg-slate-50 rounded-lg">الأحد</div>
+          <div class="text-xs font-extrabold text-slate-600 py-1.5 bg-slate-50 rounded-lg">الإثنين</div>
+          <div class="text-xs font-extrabold text-slate-600 py-1.5 bg-slate-50 rounded-lg">الثلاثاء</div>
+          <div class="text-xs font-extrabold text-slate-600 py-1.5 bg-slate-50 rounded-lg">الأربعاء</div>
+          <div class="text-xs font-extrabold text-slate-600 py-1.5 bg-slate-50 rounded-lg">الخميس</div>
+          <div class="text-xs font-extrabold text-teal-800 py-1.5 bg-teal-50 rounded-lg">الجمعة</div>
+        </div>
+        <div id="calendar-grid" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="mt-auto border-t border-slate-200/70 bg-white/80 py-3 px-4 text-center text-xs text-slate-500 no-print">
+    التعديل محمي برمز الإدارة • عند تغيير الشهر تتغير الأيام والتواريخ تلقائياً وتبدأ الشهور الجديدة فاضية، مع بقاء جدول نوفمبر 2026 الرسمي محفوظاً.
+  </footer>
+
+  <!-- Admin Unlock Modal -->
+  <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl w-full max-w-sm shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 bg-amber-50/70">
+        <h3 class="text-base font-extrabold text-slate-900">فتح وضع التعديل</h3>
+        <button id="admin-modal-close" type="button" class="w-8 h-8 rounded-lg hover:bg-white text-slate-500 flex items-center justify-center cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="admin-form" class="p-5 space-y-4">
+        <p class="text-xs text-slate-600 leading-relaxed">أدخل رمز الإدارة لتفعيل تعديل الجدول على هذا الجهاز.</p>
+        <div>
+          <label for="admin-pin-input" class="block text-xs font-bold text-slate-700 mb-1">رمز الإدارة</label>
+          <input id="admin-pin-input" type="password" inputmode="numeric" required placeholder="أدخل الرمز..." class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500" />
+        </div>
+        <p id="admin-error" class="hidden text-xs font-bold text-rose-600"></p>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button id="admin-modal-cancel" type="button" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer">إلغاء</button>
+          <button type="submit" class="px-5 py-2 text-sm font-bold text-white bg-teal-700 hover:bg-teal-800 rounded-xl shadow-sm transition cursor-pointer">فتح التعديل</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Day Details Modal -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 bg-teal-50/70">
+        <div>
+          <h3 id="detail-title" class="text-base font-extrabold text-teal-950">تفاصيل اليوم</h3>
+          <p id="detail-subtitle" class="text-xs text-teal-700 mt-0.5"></p>
+        </div>
+        <button id="detail-close" type="button" class="w-8 h-8 rounded-lg hover:bg-white text-slate-500 flex items-center justify-center cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="detail-body" class="p-5 space-y-3 text-sm"></div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2">
+        <button id="detail-edit-btn" type="button" class="admin-only hidden px-4 py-2 text-xs font-bold text-white bg-teal-700 hover:bg-teal-800 rounded-xl transition cursor-pointer inline-flex items-center gap-1.5">
+          <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+          تعديل هذا اليوم
+        </button>
+        <button id="detail-ok" type="button" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-200 rounded-xl transition cursor-pointer mr-auto">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Day Modal -->
+  <div id="edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl w-full max-w-lg shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 bg-teal-50/60">
+        <h3 id="edit-modal-title" class="text-base font-extrabold text-teal-950">تعديل يوم بالجدول</h3>
+        <button id="edit-modal-close" type="button" class="w-8 h-8 rounded-lg hover:bg-white text-slate-500 flex items-center justify-center cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="edit-form" class="p-5 space-y-3.5">
+        <input type="hidden" id="edit-daynum" />
+        <div>
+          <label for="edit-residents" class="block text-xs font-bold text-slate-700 mb-1">طبيب مقيم (افصل بين الأسماء بعلامة +)</label>
+          <input id="edit-residents" type="text" placeholder="مثال: د. فلان + د. فلان" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="edit-spec1" class="block text-xs font-bold text-slate-700 mb-1">أخصائى (24) — 1</label>
+            <input id="edit-spec1" type="text" placeholder="اسم الأخصائي الأول" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500" />
+          </div>
+          <div>
+            <label for="edit-spec2" class="block text-xs font-bold text-slate-700 mb-1">أخصائى (24) — 2</label>
+            <input id="edit-spec2" type="text" placeholder="اسم الأخصائي الثاني" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500" />
+          </div>
+        </div>
+        <div>
+          <label for="edit-head" class="block text-xs font-bold text-slate-700 mb-1">رئيس مجموعة (مبيت أو استدعاء)</label>
+          <input id="edit-head" type="text" placeholder="مثال: د. فلان (24 مبيت)" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500" />
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-100">
+          <button id="edit-clear-day" type="button" class="px-3.5 py-2 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition cursor-pointer">تفريغ هذا اليوم</button>
+          <div class="flex items-center gap-2">
+            <button id="edit-modal-cancel" type="button" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer">إلغاء</button>
+            <button type="submit" class="px-5 py-2 text-sm font-bold text-white bg-teal-700 hover:bg-teal-800 rounded-xl shadow-sm transition cursor-pointer">حفظ اليوم</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl w-full max-w-sm shadow-2xl border border-slate-200 p-5 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 id="confirm-title" class="text-base font-extrabold text-slate-900">تأكيد</h3>
+          <p id="confirm-message" class="text-xs text-slate-600 mt-1 leading-relaxed"></p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2">
+        <button id="confirm-cancel" type="button" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer">إلغاء</button>
+        <button id="confirm-ok" type="button" class="px-4 py-2 text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition cursor-pointer">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cloud Sync Modal -->
+  <div id="sync-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl w-full max-w-lg shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 bg-sky-50/70">
+        <h3 class="text-base font-extrabold text-slate-900">ربط الجدول مع Google Sheets (مزامنة لكل الأطباء)</h3>
+        <button id="sync-modal-close" type="button" class="w-8 h-8 rounded-lg hover:bg-white text-slate-500 flex items-center justify-center cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="sync-form" class="p-5 space-y-4">
+        <p class="text-xs text-slate-600 leading-relaxed">الصق رابط <strong>Web App URL</strong> من Google Apps Script ليظهر أي تعديل فوراً لجميع الأطباء على هواتفهم وأجهزتهم. (لحفظه دائماً لجميع الزوار عند الرفع، ضع نفس الرابط أيضاً داخل المتغير <code>SYNC_API_URL</code> في الملف).</p>
+        <div>
+          <label for="sync-url-input" class="block text-xs font-bold text-slate-700 mb-1">رابط Google Apps Script (Web App URL)</label>
+          <input id="sync-url-input" type="url" dir="ltr" placeholder="https://script.google.com/macros/s/...../exec" class="w-full px-3 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500 text-left" />
+        </div>
+        <p id="sync-status-text" class="text-xs text-slate-500"></p>
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <button id="btn-sync-disconnect" type="button" class="px-3 py-2 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition cursor-pointer">فصل الربط</button>
+          <div class="flex items-center gap-2">
+            <button id="sync-modal-cancel" type="button" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer">إلغاء</button>
+            <button type="submit" class="px-5 py-2 text-sm font-bold text-white bg-sky-700 hover:bg-sky-800 rounded-xl shadow-sm transition cursor-pointer">حفظ ومزامنة الآن</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast-container" class="fixed bottom-5 left-5 z-[60] flex flex-col gap-2 pointer-events-none no-print"></div>
+
+  <script>
+    const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+    const WEEKDAYS_AR = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+
+    const STORE_DATA_KEY = 'obgyn_final_data_v1';
+    const STORE_SYNC_URL_KEY = 'obgyn_sync_url_v1';
+    const READONLY_SNAPSHOT = false;
+    const ADMIN_PIN = '2807';
+    // ضع رابط Google Apps Script هنا بين علامتي التنصيص ليظهر التحديث تلقائياً لكل الأطباء عند رفع الموقع
+    const SYNC_API_URL = '';
+
+    const NOVEMBER_2026_PDF = [
+      { dayNum: 1, day: 'الأحد', date: '1/11', residents: 'محمد ممدوح + ياسمين صلاح + رضوى رمضان', spec1: 'رباب بكرى', spec2: 'محمد فوزى', head: 'ابوبكر إبراهيم (24 مبيت)' },
+      { dayNum: 2, day: 'الإثنين', date: '2/11', residents: 'اية قاسم + دعاء صبحى', spec1: 'الهام السيسى', spec2: 'رباب السيد', head: 'عزة احمد (24 مبيت)' },
+      { dayNum: 3, day: 'الثلاثاء', date: '3/11', residents: 'بسمة محمد + أمل صابر + أسماء حواش', spec1: 'منى صفوت', spec2: 'هانم بيومى', head: 'هانم بيومى (مبيت)' },
+      { dayNum: 4, day: 'الأربعاء', date: '4/11', residents: 'أسماء رشاد + امانى ماهر', spec1: 'ولاء حمادة (ص)', spec2: 'سميحة إبراهيم (م)', head: 'ابوبكر إبراهيم (م) (استدعاء)' },
+      { dayNum: 5, day: 'الخميس', date: '5/11', residents: 'احمد ابراهيم + حنان السكرى + اسراء محمود', spec1: 'سميحة إبراهيم', spec2: 'اسلام عمر', head: 'عزة احمد (ص) + وليد موسى (م)' },
+      { dayNum: 6, day: 'الجمعة', date: '6/11', residents: 'اكرم بيومى + اسامه عمار + امانى جمال', spec1: 'اسماء سامى', spec2: 'اسلام عمر', head: 'وليد موسى (24 مبيت)' },
+      { dayNum: 7, day: 'السبت', date: '7/11', residents: 'حسناء فرج + ندا فتحى + بسمة بدوى', spec1: 'ولاء حمادة (ص)', spec2: 'محمد فوزى', head: 'هانم بيومى (استدعاء)' },
+      { dayNum: 8, day: 'الأحد', date: '8/11', residents: 'محمد ممدوح + ياسمين صلاح + رضوى رمضان', spec1: 'رباب بكرى', spec2: 'الهام السيسى', head: 'ابوبكر إبراهيم (24 مبيت)' },
+      { dayNum: 9, day: 'الإثنين', date: '9/11', residents: 'اية قاسم + دعاء صبحى', spec1: 'الهام السيسى', spec2: 'رباب السيد', head: 'عزة احمد (24 مبيت)' },
+      { dayNum: 10, day: 'الثلاثاء', date: '10/11', residents: 'بسمة محمد + أمل صابر + أسماء حواش', spec1: 'منى صفوت', spec2: 'صفاء طه', head: 'هانم بيومى (مبيت)' },
+      { dayNum: 11, day: 'الأربعاء', date: '11/11', residents: 'أسماء رشاد + امانى ماهر + بسمة رضا', spec1: 'ولاء حمادة (ص)', spec2: 'سميحة إبراهيم (م)', head: 'ابوبكر إبراهيم (م) (استدعاء)' },
+      { dayNum: 12, day: 'الخميس', date: '12/11', residents: 'احمد ابراهيم + حنان السكرى + اسراء محمود', spec1: 'سميحة إبراهيم', spec2: 'اسلام عمر', head: 'عزة احمد (ص) + وليد موسى (م)' },
+      { dayNum: 13, day: 'الجمعة', date: '13/11', residents: 'اكرم بيومى + اسامه عمار + امانى جمال', spec1: 'اسماء سامى', spec2: 'اسلام عمر', head: 'وليد موسى (24 مبيت)' },
+      { dayNum: 14, day: 'السبت', date: '14/11', residents: 'حسناء فرج + ندا فتحى + بسمة بدوى', spec1: 'منى صفوت', spec2: 'محمد فوزى', head: 'هانم بيومى (استدعاء)' },
+      { dayNum: 15, day: 'الأحد', date: '15/11', residents: 'محمد ممدوح + ياسمين صلاح + رضوى رمضان', spec1: 'رباب بكرى', spec2: 'الهام السيسى', head: 'ابوبكر إبراهيم (24 مبيت)' },
+      { dayNum: 16, day: 'الإثنين', date: '16/11', residents: 'اية قاسم + دعاء صبحى', spec1: 'الهام السيسى', spec2: 'رباب السيد', head: 'عزة احمد (24 مبيت)' },
+      { dayNum: 17, day: 'الثلاثاء', date: '17/11', residents: 'بسمة محمد + أمل صابر + أسماء حواش', spec1: 'منى صفوت', spec2: 'صفاء طه', head: 'هانم بيومى (مبيت)' },
+      { dayNum: 18, day: 'الأربعاء', date: '18/11', residents: 'أسماء رشاد + احمد ابراهيم', spec1: 'ولاء حمادة (ص)', spec2: 'الهام السيسى', head: 'ابوبكر إبراهيم (م) (استدعاء)' },
+      { dayNum: 19, day: 'الخميس', date: '19/11', residents: 'امانى ماهر + حنان السكرى + اسراء محمود', spec1: 'اسلام عمر', spec2: 'سميحة إبراهيم', head: 'عزة احمد (ص) + وليد موسى (م)' },
+      { dayNum: 20, day: 'الجمعة', date: '20/11', residents: 'اكرم بيومى + اسامه عمار + امانى جمال', spec1: 'اسماء سامى', spec2: 'اسماء سامى', head: 'وليد موسى (24 مبيت)' },
+      { dayNum: 21, day: 'السبت', date: '21/11', residents: 'حسناء فرج + ندا فتحى + بسمة بدوى', spec1: 'منى صفوت', spec2: 'محمد فوزى', head: 'هانم بيومى (استدعاء)' },
+      { dayNum: 22, day: 'الأحد', date: '22/11', residents: 'محمد ممدوح + ياسمين صلاح + رضوى رمضان', spec1: 'رباب بكرى', spec2: 'محمد فوزى', head: 'ابوبكر إبراهيم (24 مبيت)' },
+      { dayNum: 23, day: 'الإثنين', date: '23/11', residents: 'اية قاسم + دعاء صبحى', spec1: 'الهام السيسى', spec2: 'رباب السيد', head: 'عزة احمد (24 مبيت)' },
+      { dayNum: 24, day: 'الثلاثاء', date: '24/11', residents: 'بسمة محمد + أمل صابر + أسماء حواش', spec1: 'منى صفوت', spec2: 'صفاء طه', head: 'هانم بيومى (مبيت)' },
+      { dayNum: 25, day: 'الأربعاء', date: '25/11', residents: 'أسماء رشاد + احمد إبراهيم + امانى ماهر', spec1: 'ولاء حمادة (ص)', spec2: 'اسلام عمر (م)', head: 'ابوبكر إبراهيم (م) (استدعاء)' },
+      { dayNum: 26, day: 'الخميس', date: '26/11', residents: 'بسمة رضا + حنان السكرى + اسراء محمود', spec1: 'اسلام عمر', spec2: 'سميحة إبراهيم', head: 'عزة احمد (ص) + وليد موسى (م)' },
+      { dayNum: 27, day: 'الجمعة', date: '27/11', residents: 'اكرم بيومى + اسامه عمار + امانى جمال', spec1: 'اسماء سامى', spec2: 'اسماء سامى', head: 'وليد موسى (24 مبيت)' },
+      { dayNum: 28, day: 'السبت', date: '28/11', residents: 'حسناء فرج + ندا فتحى + بسمة بدوى', spec1: 'منى صفوت', spec2: 'محمد فوزى', head: 'هانم بيومى (استدعاء)' },
+      { dayNum: 29, day: 'الأحد', date: '29/11', residents: 'محمد ممدوح + ياسمين صلاح + رضوى رمضان', spec1: 'رباب بكرى', spec2: 'محمد فوزى', head: 'ابوبكر إبراهيم (24 مبيت)' },
+      { dayNum: 30, day: 'الإثنين', date: '30/11', residents: 'اية قاسم + دعاء صبحى', spec1: 'الهام السيسى', spec2: 'رباب السيد', head: 'عزة احمد (24 مبيت)' }
+    ];
+
+    function buildEmptyMonth(year, monthIndex) {
+      const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+      const rows = [];
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dt = new Date(year, monthIndex, d);
+        rows.push({
+          dayNum: d,
+          day: WEEKDAYS_AR[dt.getDay()],
+          date: `${d}/${monthIndex + 1}`,
+          residents: '',
+          spec1: '',
+          spec2: '',
+          head: ''
+        });
+      }
+      return rows;
+    }
+
+    function monthKey(year, monthIndex) {
+      return `${year}-${String(monthIndex + 1).padStart(2, '0')}`;
+    }
+
+    function loadAllMonths() {
+      try {
+        const raw = localStorage.getItem(STORE_DATA_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            if (!parsed['2026-11']) parsed['2026-11'] = NOVEMBER_2026_PDF.map(r => ({ ...r }));
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return { '2026-11': NOVEMBER_2026_PDF.map(r => ({ ...r })) };
+    }
+
+    function getSyncUrl() {
+      if (SYNC_API_URL && SYNC_API_URL.startsWith('https://')) return SYNC_API_URL.trim();
+      try {
+        const saved = localStorage.getItem(STORE_SYNC_URL_KEY);
+        if (saved && saved.startsWith('https://')) return saved.trim();
+      } catch (e) {}
+      return '';
+    }
+
+    function saveAllMonths(pushToCloud = true) {
+      try {
+        localStorage.setItem(STORE_DATA_KEY, JSON.stringify(allMonths));
+      } catch (e) {}
+      if (pushToCloud && getSyncUrl()) {
+        pushScheduleToCloud();
+      }
+    }
+
+    async function pullScheduleFromCloud(silent = false) {
+      const url = getSyncUrl();
+      if (!url) return;
+      try {
+        const res = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now());
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const payload = await res.json();
+        if (payload && payload.allMonths && typeof payload.allMonths === 'object') {
+          allMonths = payload.allMonths;
+          if (!allMonths['2026-11']) allMonths['2026-11'] = NOVEMBER_2026_PDF.map(r => ({ ...r }));
+          saveAllMonths(false);
+          renderAll();
+          if (!silent) showToast('تم تحديث الجدول من السحابة');
+        }
+      } catch (err) {
+        if (!silent) showToast('تعذر الاتصال برابط Google Sheets حالياً', 'error');
+      }
+    }
+
+    async function pushScheduleToCloud() {
+      const url = getSyncUrl();
+      if (!url) return;
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ pin: ADMIN_PIN, allMonths })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (data && data.ok) {
+          showToast('تم حفظ الجدول ومزامنته لجميع الأطباء');
+        } else {
+          showToast((data && data.error) || 'تعذر حفظ المزامنة في Google Sheets', 'error');
+        }
+      } catch (err) {
+        showToast('تم الحفظ محلياً فقط — تحقق من رابط Google Sheets', 'error');
+      }
+    }
+
+    let allMonths = loadAllMonths();
+    let isUnlocked = false;
+    let currentYear = 2027;
+    let currentMonth = 0; // يناير 2027
+    let activeTab = 'table';
+    let searchQuery = '';
+    let filterDay = 'all';
+    let filterHead = 'all';
+    let filterDutyType = 'all';
+    let currentDetailDayNum = null;
+    let confirmCallback = null;
+
+    function getCurrentSchedule() {
+      const key = monthKey(currentYear, currentMonth);
+      if (!allMonths[key]) allMonths[key] = buildEmptyMonth(currentYear, currentMonth);
+      return allMonths[key];
+    }
+
+    function isRowEmpty(row) {
+      return !row.residents.trim() && !row.spec1.trim() && !row.spec2.trim() && !row.head.trim();
+    }
+
+    function normalizeAr(str) {
+      return String(str || '').replace(/[إأآا]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim().toLowerCase();
+    }
+
+    function cleanDoctorName(raw) {
+      return String(raw || '').replace(/\(.*?\)/g, '').replace(/\s+/g, ' ').trim();
+    }
+
+    function splitEntries(str) {
+      return String(str || '').split('+').map(s => s.trim()).filter(Boolean);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const cls = type === 'error' ? 'bg-rose-700 text-white' : type === 'info' ? 'bg-slate-800 text-white' : 'bg-teal-800 text-white';
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-sm font-semibold shadow-lg transition-all duration-300 translate-y-2 opacity-0 ${cls}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(() => {
+        el.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => el.remove(), 300);
+      }, 2700);
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onConfirm;
+      const m = document.getElementById('confirm-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const m = document.getElementById('confirm-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      confirmCallback = null;
+    }
+
+    function getHeadBadgeStyle(headText) {
+      if (!headText) return 'bg-slate-50 text-slate-400 border-slate-200';
+      if (headText.includes('استدعاء')) return 'bg-rose-50 text-rose-800 border-rose-200';
+      if (headText.includes('مبيت')) return 'bg-emerald-50 text-emerald-800 border-emerald-200';
+      return 'bg-amber-50 text-amber-800 border-amber-200';
+    }
+
+    function applyAdminUI() {
+      const badge = document.getElementById('admin-status-badge');
+      const toggleBtn = document.getElementById('btn-admin-toggle');
+      const toggleLabel = document.getElementById('btn-admin-label');
+
+      if (READONLY_SNAPSHOT) {
+        toggleBtn.classList.add('hidden');
+        badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200';
+        badge.innerHTML = `<i data-lucide="lock" class="w-3 h-3"></i> نسخة للعرض فقط`;
+        document.querySelectorAll('.admin-only').forEach(el => el.classList.add('hidden'));
+        return;
+      }
+
+      if (isUnlocked) {
+        badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
+        badge.innerHTML = `<i data-lucide="shield-check" class="w-3 h-3"></i> وضع التعديل مفعل`;
+        toggleBtn.className = 'inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-xl transition cursor-pointer';
+        toggleLabel.textContent = 'قفل التعديل';
+        document.querySelectorAll('.admin-only').forEach(el => el.classList.remove('hidden'));
+      } else {
+        badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200';
+        badge.innerHTML = `<i data-lucide="lock" class="w-3 h-3"></i> للقراءة فقط`;
+        toggleBtn.className = 'inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl transition cursor-pointer';
+        toggleLabel.textContent = 'تفعيل التعديل';
+        document.querySelectorAll('.admin-only').forEach(el => el.classList.add('hidden'));
+      }
+
+      const resetNovBtn = document.getElementById('btn-reset-nov');
+      resetNovBtn.classList.toggle('hidden', !(isUnlocked && monthKey(currentYear, currentMonth) === '2026-11'));
+      const syncNowBtn = document.getElementById('btn-sync-now');
+      if (syncNowBtn) syncNowBtn.classList.toggle('hidden', !getSyncUrl());
+    }
+
+    function openAdminModal() {
+      const modal = document.getElementById('admin-modal');
+      document.getElementById('admin-error').classList.add('hidden');
+      const pinInput = document.getElementById('admin-pin-input');
+      pinInput.value = '';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => pinInput.focus(), 50);
+    }
+
+    function closeAdminModal() {
+      const m = document.getElementById('admin-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function populateMonthYearSelectors() {
+      const mSel = document.getElementById('select-month');
+      mSel.innerHTML = MONTHS_AR.map((m, idx) => `<option value="${idx}">${m}</option>`).join('');
+      mSel.value = String(currentMonth);
+
+      const ySel = document.getElementById('select-year');
+      const years = [2025, 2026, 2027, 2028, 2029, 2030];
+      ySel.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
+      ySel.value = String(currentYear);
+    }
+
+    function populateHeadFilter() {
+      const schedule = getCurrentSchedule();
+      const sel = document.getElementById('filter-head');
+      const prev = sel.value || 'all';
+      const headsSet = new Set();
+      schedule.forEach(r => splitEntries(r.head).forEach(h => {
+        const name = cleanDoctorName(h);
+        if (name) headsSet.add(name);
+      }));
+      const list = Array.from(headsSet).sort((a, b) => a.localeCompare(b, 'ar'));
+      sel.innerHTML = `<option value="all">كل رؤساء المجموعات</option>` + list.map(h => `<option value="${escapeHtml(h)}">${escapeHtml(h)}</option>`).join('');
+      sel.value = list.includes(prev) || prev === 'all' ? prev : 'all';
+    }
+
+    function updateHeadings() {
+      const schedule = getCurrentSchedule();
+      const monthTitle = `${MONTHS_AR[currentMonth]} ${currentYear}`;
+      document.getElementById('header-title').textContent = `جدول قسم النساء والتوليد — ${monthTitle}`;
+      document.getElementById('print-title').textContent = `جدول قسم النساء والتوليد شهر ${monthTitle}`;
+      document.getElementById('tab-table-label').textContent = `الجدول (${schedule.length} يوم)`;
+      document.getElementById('calendar-heading').textContent = `التقويم الشهري — ${monthTitle}`;
+    }
+
+    function renderKPIs() {
+      const schedule = getCurrentSchedule();
+      const filled = schedule.filter(r => !isRowEmpty(r)).length;
+      const overnight = schedule.filter(r => r.head.includes('مبيت')).length;
+      const oncall = schedule.filter(r => r.head.includes('استدعاء')).length;
+
+      document.getElementById('kpi-days').textContent = schedule.length;
+      document.getElementById('kpi-filled').textContent = filled;
+      document.getElementById('kpi-overnight').textContent = overnight;
+      document.getElementById('kpi-oncall').textContent = oncall;
+
+      const emptyBanner = document.getElementById('readonly-empty-banner');
+      emptyBanner.classList.toggle('hidden', !(filled === 0 && !isUnlocked && !READONLY_SNAPSHOT));
+    }
+
+    function getFilteredRows() {
+      const schedule = getCurrentSchedule();
+      const qNorm = normalizeAr(searchQuery);
+      return schedule.filter(row => {
+        if (filterDay !== 'all' && row.day !== filterDay) return false;
+        if (filterHead !== 'all' && !normalizeAr(row.head).includes(normalizeAr(filterHead))) return false;
+        if (filterDutyType === 'مبيت' && !row.head.includes('مبيت')) return false;
+        if (filterDutyType === 'استدعاء' && !row.head.includes('استدعاء')) return false;
+        if (filterDutyType === 'split' && !row.head.includes('+')) return false;
+        if (filterDutyType === 'empty' && !isRowEmpty(row)) return false;
+        if (qNorm) {
+          const hay = normalizeAr(`${row.day} ${row.date} ${row.residents} ${row.spec1} ${row.spec2} ${row.head}`);
+          if (!hay.includes(qNorm)) return false;
+        }
+        return true;
+      });
+    }
+
+    function filterByDoctorChip(rawName) {
+      const clean = cleanDoctorName(rawName);
+      if (!clean) return;
+      searchQuery = clean;
+      document.getElementById('search-input').value = clean;
+      renderTable();
+      showToast(`تمت تصفية الجدول باسم: ${clean}`, 'info');
+    }
+
+    function renderTable() {
+      const schedule = getCurrentSchedule();
+      const rows = getFilteredRows();
+      const tbody = document.getElementById('schedule-tbody');
+      const empty = document.getElementById('table-empty');
+      const hasFilters = searchQuery.trim() || filterDay !== 'all' || filterHead !== 'all' || filterDutyType !== 'all';
+
+      document.getElementById('filtered-count').textContent = `عرض ${rows.length} من ${schedule.length} يوم`;
+      document.getElementById('btn-clear-filters').classList.toggle('hidden', !hasFilters);
+
+      if (rows.length === 0) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      tbody.innerHTML = rows.map(row => {
+        const isFriday = row.day === 'الجمعة';
+        const isSaturday = row.day === 'السبت';
+        const rowBg = isFriday ? 'bg-teal-50/45' : isSaturday ? 'bg-slate-50/60' : 'bg-white';
+        const resList = splitEntries(row.residents);
+        const resHtml = resList.length
+          ? `<div class="flex flex-wrap gap-1">${resList.map(r => `<button type="button" data-doc="${escapeHtml(r)}" class="chip-btn inline-flex items-center px-2 py-0.5 rounded-lg text-xs font-semibold bg-sky-50 text-sky-900 border border-sky-200/80 cursor-pointer">${escapeHtml(r)}</button>`).join(' ')}</div>`
+          : `<span class="text-xs text-slate-300">—</span>`;
+
+        const spec1Html = row.spec1
+          ? `<button type="button" data-doc="${escapeHtml(row.spec1)}" class="chip-btn inline-flex items-center px-2 py-0.5 rounded-lg text-xs font-bold bg-teal-50 text-teal-900 border border-teal-200/80 cursor-pointer">${escapeHtml(row.spec1)}</button>`
+          : `<span class="text-xs text-slate-300">—</span>`;
+
+        const spec2Html = row.spec2
+          ? `<button type="button" data-doc="${escapeHtml(row.spec2)}" class="chip-btn inline-flex items-center px-2 py-0.5 rounded-lg text-xs font-bold bg-teal-50 text-teal-900 border border-teal-200/80 cursor-pointer">${escapeHtml(row.spec2)}</button>`
+          : `<span class="text-xs text-slate-300">—</span>`;
+
+        const headHtml = row.head
+          ? `<button type="button" data-doc="${escapeHtml(cleanDoctorName(row.head.split('+')[0]))}" class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-extrabold border cursor-pointer ${getHeadBadgeStyle(row.head)}">${escapeHtml(row.head)}</button>`
+          : `<span class="text-xs text-slate-300">—</span>`;
+
+        const editTd = isUnlocked && !READONLY_SNAPSHOT
+          ? `<td class="py-2 px-2 text-center no-print"><button type="button" data-edit-daynum="${row.dayNum}" title="تعديل ${escapeHtml(row.date)}" class="w-8 h-8 mx-auto rounded-lg hover:bg-teal-100 text-slate-400 hover:text-teal-800 flex items-center justify-center transition cursor-pointer"><i data-lucide="pencil" class="w-4 h-4"></i></button></td>`
+          : '';
+
+        return `
+          <tr class="${rowBg} hover:bg-teal-50/55 transition">
+            <td class="py-2.5 px-3 font-extrabold ${isFriday ? 'text-teal-800' : 'text-slate-900'} border-l border-slate-200/70 whitespace-nowrap">${escapeHtml(row.day)}</td>
+            <td class="py-2.5 px-3 text-center font-bold text-slate-700 border-l border-slate-200/70 tabular-nums whitespace-nowrap">${escapeHtml(row.date)}</td>
+            <td class="py-2.5 px-3 border-l border-slate-200/70">${resHtml}</td>
+            <td class="py-2.5 px-3 border-l border-slate-200/70">${spec1Html}</td>
+            <td class="py-2.5 px-3 border-l border-slate-200/70">${spec2Html}</td>
+            <td class="py-2.5 px-3 border-l border-slate-200/70">${headHtml}</td>
+            ${editTd}
+          </tr>
+        `;
+      }).join('');
+
+      tbody.querySelectorAll('[data-doc]').forEach(btn => {
+        btn.addEventListener('click', () => filterByDoctorChip(btn.dataset.doc));
+      });
+      tbody.querySelectorAll('[data-edit-daynum]').forEach(btn => {
+        btn.addEventListener('click', () => openEditModal(Number(btn.dataset.editDaynum)));
+      });
+    }
+
+    function renderCalendar() {
+      const schedule = getCurrentSchedule();
+      const grid = document.getElementById('calendar-grid');
+      const firstDayJs = new Date(currentYear, currentMonth, 1).getDay();
+      const leadingEmpty = (firstDayJs + 1) % 7;
+
+      let html = '';
+      for (let i = 0; i < leadingEmpty; i++) {
+        html += `<div class="rounded-xl bg-slate-50/60 border border-dashed border-slate-200/70 min-h-[96px] hidden sm:block"></div>`;
+      }
+      schedule.forEach(row => {
+        const isFriday = row.day === 'الجمعة';
+        const emptyRow = isRowEmpty(row);
+        const headCls = getHeadBadgeStyle(row.head);
+        const shortHead = row.head ? cleanDoctorName(row.head.split('+')[0]) : '';
+
+        html += `
+          <button type="button" data-cal-daynum="${row.dayNum}" class="text-right rounded-xl p-2 sm:p-2.5 border transition cursor-pointer flex flex-col gap-1.5 min-h-[92px] sm:min-h-[112px] hover:shadow-md hover:border-teal-400 ${isFriday ? 'bg-teal-50/40 border-teal-200' : 'bg-white border-slate-200/90'}">
+            <div class="flex items-center justify-between w-full">
+              <span class="text-xs sm:text-sm font-extrabold ${isFriday ? 'text-teal-800' : 'text-slate-900'}">${row.dayNum}</span>
+              <span class="text-[10px] font-semibold text-slate-400 hidden sm:inline">${row.day}</span>
+            </div>
+            ${emptyRow
+              ? `<span class="text-[10px] text-slate-300 mt-auto">فاضي</span>`
+              : `
+                ${shortHead ? `<div class="w-full px-1.5 py-0.5 rounded-md border text-[10px] font-bold truncate ${headCls}">${escapeHtml(shortHead)}${row.head.includes('+') ? ' +' : ''}</div>` : ''}
+                ${row.spec1 ? `<div class="text-[10px] text-teal-800 font-semibold truncate w-full hidden sm:block">${escapeHtml(cleanDoctorName(row.spec1))}</div>` : ''}
+                ${row.residents ? `<div class="text-[10px] text-slate-500 truncate w-full hidden md:block">${splitEntries(row.residents).length} مقيمين</div>` : ''}
+              `}
+          </button>
+        `;
+      });
+      grid.innerHTML = html;
+      grid.querySelectorAll('[data-cal-daynum]').forEach(btn => {
+        btn.addEventListener('click', () => openDetailModal(Number(btn.dataset.calDaynum)));
+      });
+    }
+
+    function openDetailModal(dayNum) {
+      const row = getCurrentSchedule().find(r => r.dayNum === dayNum);
+      if (!row) return;
+      currentDetailDayNum = dayNum;
+      document.getElementById('detail-title').textContent = `${row.day} ${row.date}/${currentYear}`;
+      document.getElementById('detail-subtitle').textContent = `${MONTHS_AR[currentMonth]} ${currentYear}`;
+      document.getElementById('detail-body').innerHTML = `
+        <div class="p-3 rounded-xl border ${getHeadBadgeStyle(row.head)}">
+          <p class="text-[11px] font-bold opacity-80">رئيس المجموعة (مبيت أو استدعاء)</p>
+          <p class="text-sm font-extrabold mt-0.5">${escapeHtml(row.head || '— فاضي —')}</p>
+        </div>
+        <div class="p-3 rounded-xl bg-teal-50/70 border border-teal-200/80">
+          <p class="text-[11px] font-bold text-teal-700">أخصائى (24)</p>
+          <p class="text-sm font-bold text-teal-950 mt-0.5">${escapeHtml(row.spec1 || '—')} &nbsp;•&nbsp; ${escapeHtml(row.spec2 || '—')}</p>
+        </div>
+        <div class="p-3 rounded-xl bg-sky-50/70 border border-sky-200/80">
+          <p class="text-[11px] font-bold text-sky-700">الأطباء المقيمون</p>
+          <p class="text-sm font-semibold text-sky-950 mt-0.5 leading-relaxed">${escapeHtml(row.residents || '— فاضي —')}</p>
+        </div>
+      `;
+      document.getElementById('detail-edit-btn').classList.toggle('hidden', !isUnlocked || READONLY_SNAPSHOT);
+      const modal = document.getElementById('detail-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDetailModal() {
+      const m = document.getElementById('detail-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function openEditModal(dayNum) {
+      if (!isUnlocked || READONLY_SNAPSHOT) {
+        showToast('التعديل متاح فقط بعد إدخال رمز الإدارة', 'error');
+        return;
+      }
+      const row = getCurrentSchedule().find(r => r.dayNum === dayNum);
+      if (!row) return;
+      document.getElementById('edit-modal-title').textContent = `تعديل يوم ${row.day} (${row.date}/${currentYear})`;
+      document.getElementById('edit-daynum').value = dayNum;
+      document.getElementById('edit-residents').value = row.residents;
+      document.getElementById('edit-spec1').value = row.spec1;
+      document.getElementById('edit-spec2').value = row.spec2;
+      document.getElementById('edit-head').value = row.head;
+      const modal = document.getElementById('edit-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEditModal() {
+      const m = document.getElementById('edit-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function switchTab(tabName) {
+      activeTab = tabName;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle('bg-teal-700', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('shadow-sm', active);
+        btn.classList.toggle('font-bold', active);
+        btn.classList.toggle('text-slate-600', !active);
+      });
+      ['table', 'calendar'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+      });
+      if (tabName === 'calendar') renderCalendar();
+    }
+
+    function exportCSV() {
+      const schedule = getCurrentSchedule();
+      const headers = ['اليوم', 'التاريخ', 'طبيب مقيم', 'أخصائى (24) - 1', 'أخصائى (24) - 2', 'رئيس مجموعة مبيت أو استدعاء'];
+      const rows = schedule.map(r => [r.day, r.date, r.residents, r.spec1, r.spec2, r.head]);
+      const csv = '\uFEFF' + [headers, ...rows].map(row => row.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `جدول_النساء_والتوليد_${MONTHS_AR[currentMonth]}_${currentYear}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('تم تصدير الجدول بصيغة CSV');
+    }
+
+    function exportReadOnlySnapshot() {
+      const docHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const lockedHtml = docHtml
+        .replace('const READONLY_SNAPSHOT = false;', 'const READONLY_SNAPSHOT = true;')
+        .replace(
+          /const NOVEMBER_2026_PDF = \[[\s\S]*?\];/,
+          `const NOVEMBER_2026_PDF = ${JSON.stringify(allMonths['2026-11'] || NOVEMBER_2026_PDF)};`
+        )
+        .replace(
+          'let allMonths = loadAllMonths();',
+          `let allMonths = ${JSON.stringify(allMonths)};`
+        )
+        .replace(
+          'let currentYear = 2027;\n    let currentMonth = 0;',
+          `let currentYear = ${currentYear};\n    let currentMonth = ${currentMonth};`
+        );
+      const blob = new Blob([lockedHtml], { type: 'text/html;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `جدول_النساء_${MONTHS_AR[currentMonth]}_${currentYear}_للقراءة_فقط.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('تم تنزيل نسخة للقراءة فقط جاهزة للمشاركة');
+    }
+
+    function renderAll() {
+      populateMonthYearSelectors();
+      updateHeadings();
+      applyAdminUI();
+      populateHeadFilter();
+      renderKPIs();
+      renderTable();
+      renderCalendar();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('select-month').addEventListener('change', e => {
+        currentMonth = Number(e.target.value);
+        renderAll();
+      });
+      document.getElementById('select-year').addEventListener('change', e => {
+        currentYear = Number(e.target.value);
+        renderAll();
+      });
+      document.getElementById('btn-prev-month').addEventListener('click', () => {
+        currentMonth--;
+        if (currentMonth < 0) { currentMonth = 11; currentYear = Math.max(2025, currentYear - 1); }
+        renderAll();
+      });
+      document.getElementById('btn-next-month').addEventListener('click', () => {
+        currentMonth++;
+        if (currentMonth > 11) { currentMonth = 0; currentYear = Math.min(2030, currentYear + 1); }
+        renderAll();
+      });
+
+      document.getElementById('btn-admin-toggle').addEventListener('click', () => {
+        if (READONLY_SNAPSHOT) return;
+        if (isUnlocked) {
+          isUnlocked = false;
+          renderAll();
+          showToast('تم قفل التعديل (وضع القراءة فقط)', 'info');
+        } else {
+          openAdminModal();
+        }
+      });
+      document.getElementById('admin-modal-close').addEventListener('click', closeAdminModal);
+      document.getElementById('admin-modal-cancel').addEventListener('click', closeAdminModal);
+
+      document.getElementById('admin-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const pin = document.getElementById('admin-pin-input').value.trim();
+        const err = document.getElementById('admin-error');
+        if (pin === ADMIN_PIN) {
+          isUnlocked = true;
+          closeAdminModal();
+          renderAll();
+          showToast('تم فتح وضع التعديل');
+        } else {
+          err.textContent = 'رمز الإدارة غير صحيح.';
+          err.classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('btn-clear-month').addEventListener('click', () => {
+        if (!isUnlocked) return;
+        const mLabel = `${MONTHS_AR[currentMonth]} ${currentYear}`;
+        openConfirmModal(
+          'تفريغ الشهر الحالي',
+          `هل تريد مسح جميع الأسماء في شهر ${mLabel} وترك التواريخ وأيام الأسبوع فقط؟`,
+          () => {
+            allMonths[monthKey(currentYear, currentMonth)] = buildEmptyMonth(currentYear, currentMonth);
+            saveAllMonths();
+            renderAll();
+            showToast(`تم تفريغ جدول ${mLabel}`, 'info');
+          }
+        );
+      });
+
+      document.getElementById('btn-reset-nov').addEventListener('click', () => {
+        if (!isUnlocked) return;
+        openConfirmModal(
+          'استعادة جدول نوفمبر الرسمي',
+          'سيتم استعادة جميع بيانات جدول نوفمبر 2026 الرسمية كما وردت في الملف المرفق.',
+          () => {
+            allMonths['2026-11'] = NOVEMBER_2026_PDF.map(r => ({ ...r }));
+            saveAllMonths();
+            renderAll();
+            showToast('تمت استعادة جدول نوفمبر 2026 الرسمي');
+          }
+        );
+      });
+
+      document.getElementById('search-input').addEventListener('input', e => { searchQuery = e.target.value; renderTable(); });
+      document.getElementById('filter-day').addEventListener('change', e => { filterDay = e.target.value; renderTable(); });
+      document.getElementById('filter-head').addEventListener('change', e => { filterHead = e.target.value; renderTable(); });
+      document.getElementById('filter-duty-type').addEventListener('change', e => { filterDutyType = e.target.value; renderTable(); });
+      document.getElementById('btn-clear-filters').addEventListener('click', () => {
+        searchQuery = ''; filterDay = 'all'; filterHead = 'all'; filterDutyType = 'all';
+        document.getElementById('search-input').value = '';
+        document.getElementById('filter-day').value = 'all';
+        document.getElementById('filter-head').value = 'all';
+        document.getElementById('filter-duty-type').value = 'all';
+        renderTable();
+      });
+
+      document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
+      document.getElementById('btn-share-readonly').addEventListener('click', exportReadOnlySnapshot);
+      document.getElementById('btn-print').addEventListener('click', () => window.print());
+
+      document.getElementById('detail-close').addEventListener('click', closeDetailModal);
+      document.getElementById('detail-ok').addEventListener('click', closeDetailModal);
+      document.getElementById('detail-edit-btn').addEventListener('click', () => {
+        closeDetailModal();
+        if (currentDetailDayNum) openEditModal(currentDetailDayNum);
+      });
+
+      document.getElementById('edit-modal-close').addEventListener('click', closeEditModal);
+      document.getElementById('edit-modal-cancel').addEventListener('click', closeEditModal);
+      document.getElementById('edit-clear-day').addEventListener('click', () => {
+        document.getElementById('edit-residents').value = '';
+        document.getElementById('edit-spec1').value = '';
+        document.getElementById('edit-spec2').value = '';
+        document.getElementById('edit-head').value = '';
+      });
+      document.getElementById('edit-form').addEventListener('submit', e => {
+        e.preventDefault();
+        if (!isUnlocked || READONLY_SNAPSHOT) return;
+        const dayNum = Number(document.getElementById('edit-daynum').value);
+        const schedule = getCurrentSchedule();
+        const idx = schedule.findIndex(r => r.dayNum === dayNum);
+        if (idx !== -1) {
+          schedule[idx] = {
+            ...schedule[idx],
+            residents: document.getElementById('edit-residents').value.trim(),
+            spec1: document.getElementById('edit-spec1').value.trim(),
+            spec2: document.getElementById('edit-spec2').value.trim(),
+            head: document.getElementById('edit-head').value.trim()
+          };
+          allMonths[monthKey(currentYear, currentMonth)] = schedule;
+          saveAllMonths();
+          closeEditModal();
+          renderAll();
+          showToast(`تم حفظ يوم ${schedule[idx].date}/${currentYear}`);
+        }
+      });
+
+      document.getElementById('confirm-cancel').addEventListener('click', closeConfirmModal);
+      document.getElementById('confirm-ok').addEventListener('click', () => {
+        const fn = confirmCallback;
+        closeConfirmModal();
+        if (fn) fn();
+      });
+
+      ['admin-modal', 'detail-modal', 'edit-modal', 'confirm-modal'].forEach(mid => {
+        const el = document.getElementById(mid);
+        el.addEventListener('click', e => {
+          if (e.target === el) { el.classList.add('hidden'); el.classList.remove('flex'); }
+        });
+      });
+
+      const syncModal = document.getElementById('sync-modal');
+      function openSyncModal() {
+        document.getElementById('sync-url-input').value = getSyncUrl();
+        document.getElementById('sync-status-text').textContent = getSyncUrl() ? 'الحالة: مرتبط برابط سحابي حالياً.' : 'الحالة: غير مرتبط بعد (الحفظ محلي فقط).';
+        syncModal.classList.remove('hidden');
+        syncModal.classList.add('flex');
+      }
+      function closeSyncModal() {
+        syncModal.classList.add('hidden');
+        syncModal.classList.remove('flex');
+      }
+      document.getElementById('btn-open-sync').addEventListener('click', openSyncModal);
+      document.getElementById('sync-modal-close').addEventListener('click', closeSyncModal);
+      document.getElementById('sync-modal-cancel').addEventListener('click', closeSyncModal);
+      document.getElementById('btn-sync-now').addEventListener('click', () => pullScheduleFromCloud(false));
+      document.getElementById('btn-sync-disconnect').addEventListener('click', () => {
+        try { localStorage.removeItem(STORE_SYNC_URL_KEY); } catch (e) {}
+        closeSyncModal();
+        applyAdminUI();
+        showToast('تم فصل الربط السحابي', 'info');
+      });
+      document.getElementById('sync-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        const url = document.getElementById('sync-url-input').value.trim();
+        if (!url.startsWith('https://')) {
+          showToast('أدخل رابطاً صحيحاً يبدأ بـ https://', 'error');
+          return;
+        }
+        try { localStorage.setItem(STORE_SYNC_URL_KEY, url); } catch (err) {}
+        closeSyncModal();
+        applyAdminUI();
+        await pushScheduleToCloud();
+      });
+      syncModal.addEventListener('click', e => {
+        if (e.target === syncModal) closeSyncModal();
+      });
+
+      renderAll();
+      if (getSyncUrl()) pullScheduleFromCloud(true);
+    });
+  </script>
+</body>
+</html>
